@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Alunos</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        form {
+            max-width: 400px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 6px;
+            margin-top: 4px;
+            box-sizing: border-box;
+        }
+        input[type="submit"] {
+            margin-top: 15px;
+            padding: 8px 16px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #888;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        a {
+            display: inline-block;
+            margin-top: 15px;
+            color: blue;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Gerenciar Alunos</h1>
+
+    <!-- Formulário para inserir novo aluno -->
+    <h2>Inserir Novo Aluno</h2>
+    <form method="post" action="/alunos/insert">
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome" required>
+
+        <label for="curso">Curso:</label>
+        <input type="text" id="curso" name="curso" required>
+
+        <label for="idade">Idade:</label>
+        <input type="number" id="idade" name="idade" min="0" required>
+
+        <input type="submit" value="Cadastrar Aluno">
+    </form>
+
+    <!-- Lista de alunos -->
+    <h2>Lista de Alunos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Curso</th>
+                <th>Idade</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="alunos-tbody">
+            <!-- Alunos serão carregados dinamicamente via JavaScript ou backend -->
+        </tbody>
+    </table>
+
+    <a href="/index.html">Voltar para Home</a>
+
+    <script>
+        // Função para deletar aluno
+        async function deletarAluno(id) {
+            if (confirm('Tem certeza que deseja remover este aluno?')) {
+                const response = await fetch(`/alunos/deletar/${id}`, {
+                    method: 'POST'
+                });
+                if (response.ok) {
+                    alert('Aluno removido com sucesso!');
+                    location.reload();
+                } else {
+                    alert('Erro ao remover aluno.');
+                }
+            }
+        }
+
+        // Carregar alunos dinamicamente (exemplo simples)
+        async function carregarAlunos() {
+            const response = await fetch('/alunos/listar');
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const tableBody = doc.querySelector('tbody');
+            document.getElementById('alunos-tbody').innerHTML = tableBody.innerHTML;
+
+            // Adiciona evento para botões de deletar
+            document.querySelectorAll('.deletar-btn').forEach(btn => {
+                btn.addEventListener('click', () => deletarAluno(btn.dataset.id));
+            });
+        }
+
+        carregarAlunos();
+    </script>
+</body>
+</html>
